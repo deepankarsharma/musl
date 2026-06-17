@@ -9,6 +9,17 @@
 
 LOCK_OBJ_DEF;
 
+#ifndef __has_attribute
+#define __has_attribute(x) 0
+#endif
+
+#if __has_attribute(xray_always_instrument) && __has_attribute(xray_log_args)
+#define XRAY_MALLOC_BYTES \
+	__attribute__((xray_always_instrument, xray_log_args(1), noinline))
+#else
+#define XRAY_MALLOC_BYTES
+#endif
+
 const uint16_t size_classes[] = {
 	1, 2, 3, 4, 5, 6, 7, 8,
 	9, 10, 12, 15,
@@ -296,7 +307,7 @@ static int alloc_slot(int sc, size_t req)
 	return 0;
 }
 
-void *malloc(size_t n)
+XRAY_MALLOC_BYTES void *malloc(size_t n)
 {
 	if (size_overflows(n)) return 0;
 	struct meta *g;
